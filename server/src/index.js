@@ -510,6 +510,17 @@ app.post("/api/auction/assign-unsold", asyncRoute(async (req, res) => {
   res.json({ player, team, pointsDeducted: 0 });
 }));
 
+if (process.env.NODE_ENV === "production") {
+  const clientBuildDirectory = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "client", "dist");
+  app.use(express.static(clientBuildDirectory));
+  app.get("*", (req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    res.sendFile(resolve(clientBuildDirectory, "index.html"), (error) => {
+      if (error) next(error);
+    });
+  });
+}
+
 app.use((error, _req, res, _next) => {
   console.error(error);
   if (Number.isInteger(error?.statusCode)) {

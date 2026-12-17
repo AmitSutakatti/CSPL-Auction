@@ -25,6 +25,18 @@ A MERN-stack auction admin demo. The dashboard starts with four placeholder team
 
 The API reads its configuration from `server/.env`. Keep your existing `MONGODB_URI` value and add `ADMIN_USERNAME` and `ADMIN_PASSWORD` using the placeholders in `server/.env.example`. Replace those placeholders with private credentials. The server generates a random session-signing key at startup, so you do not need to configure one; signing in again is required after a server restart. `.env` files are ignored by Git so your connection string and credentials stay local. The API listens on port `4000`.
 
+## Deploy to Render
+
+The included `render.yaml` deploys the frontend and API as one Render web service. This keeps them on the same origin, which lets the current sign-in cookies work without extra CORS configuration.
+
+1. Push the project to a GitHub repository.
+2. In Render, choose **New → Blueprint**, connect the repository, and deploy. Render reads `render.yaml` and asks for `MONGODB_URI`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD`.
+3. Enter your MongoDB connection string and private admin credentials in Render. Do not commit `.env` or paste credentials into source files.
+4. If using MongoDB Atlas, allow connections from your Render service in the Atlas network access settings.
+5. Open the Render service URL, sign in as admin, then set passwords for the teams under **Teams & squads**.
+
+The service builds the React app and serves it from Express in production. Render may put free services to sleep when idle, so the first visit after inactivity can take longer. A server restart invalidates existing sessions; users can sign in again.
+
 ## Sign-in and permissions
 
 - Choose **Admin login** and sign in with `ADMIN_USERNAME` and `ADMIN_PASSWORD` from `server/.env`.
