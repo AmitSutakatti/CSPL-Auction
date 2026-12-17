@@ -96,7 +96,7 @@ Render may put free services to sleep when idle, so the first visit after inacti
 
 ## Auction workflow
 
-- Choose **Add a player**, enter their name, role and final bid, then tap the winning team.
+- Choose **Add a player**, enter their name, role and final bid (use `0` for a free transfer), then tap the winning team.
 - The team’s balance is reduced immediately and the player is assigned to its squad with their role.
 - In **Teams & squads**, use the remove button beside a player to hide them from the auction and roster. If they were sold, their winning bid is refunded to their team; unsold or free-assigned players do not change the balance. Removed records are retained for audit history.
 - If no team bids, use **Mark player unsold**. Unsold players appear in the overview list and can be exported as `cspl-unsold-players.csv`.

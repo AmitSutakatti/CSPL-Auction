@@ -308,8 +308,8 @@ function App() {
   const addPlayer = async (teamId) => {
     const amount = Number(playerBidAmount);
     const team = teams.find((item) => item._id === teamId);
-    if (!playerName.trim() || !playerBidAmount || !Number.isSafeInteger(amount) || amount < 1 || amount > 10_000_000) {
-      setError("Enter a player name and a whole-number winning bid between 1 and 10,000,000.");
+    if (!playerName.trim() || playerBidAmount === "" || !Number.isSafeInteger(amount) || amount < 0 || amount > 10_000_000) {
+      setError("Enter a player name and a whole-number winning bid between 0 and 10,000,000.");
       return;
     }
     if (!team) {
@@ -429,8 +429,8 @@ function App() {
   const sellPlayer = async (event) => {
     event.preventDefault();
     const amount = Number(saleAmount);
-    if (!selectedPlayer || !selectedTeam || !Number.isFinite(amount) || amount <= 0) {
-      setError("Choose a player and team, and enter a sale amount greater than zero.");
+    if (!selectedPlayer || !selectedTeam || saleAmount === "" || !Number.isSafeInteger(amount) || amount < 0) {
+      setError("Choose a player and team, and enter a whole-number sale amount of zero or more.");
       return;
     }
     if (assignedTeam && amount > assignedTeam.points) {
@@ -663,7 +663,7 @@ function App() {
                           {activePlayer && <div className="player-strip"><div className={`player-avatar role-${activePlayer.role.toLowerCase()}`}>{activePlayer.name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</div><div className="player-strip-copy"><strong>{activePlayer.name}</strong><span>{activePlayer.role} <i /> Base price {money(activePlayer.basePrice)}</span></div><span className="on-block">ON BLOCK</span></div>}
                           <div className="form-row">
                             <div className="form-field"><label className="field-label" htmlFor="team-select">Winning team</label><div className="select-wrap team-select-wrap">{assignedTeam && <TeamBadge team={assignedTeam} className="team-select-logo" />}<select id="team-select" value={selectedTeam} onChange={(event) => setSelectedTeam(event.target.value)}>{teams.map((team) => <option key={team._id} value={team._id}>{team.name} · {money(team.points)} pts</option>)}</select><ChevronDown size={16} /></div></div>
-                            <div className="form-field"><label className="field-label" htmlFor="sale-amount">Final bid amount</label><div className="amount-input"><span>PTS</span><input id="sale-amount" type="number" min="1" step="1" max={assignedTeam?.points} value={saleAmount} onChange={(event) => setSaleAmount(event.target.value)} placeholder="Enter amount" required /></div></div>
+                            <div className="form-field"><label className="field-label" htmlFor="sale-amount">Final bid amount</label><div className="amount-input"><span>PTS</span><input id="sale-amount" type="number" min="0" step="1" max={assignedTeam?.points} value={saleAmount} onChange={(event) => setSaleAmount(event.target.value)} placeholder="Enter amount" required /></div></div>
                           </div>
                           {assignedTeam && <div className="deduction-note"><ArrowDownRight size={15} /><span><strong>{money(assignedTeam.points)}</strong> points now</span><span className="note-arrow">→</span><span><strong>{money(Math.max(0, assignedTeam.points - Number(saleAmount || 0)))}</strong> after sale</span></div>}
                           <button className="button button-primary sale-submit" disabled={savingSale || !teams.length}>{savingSale ? "Recording sale..." : <><BadgeDollarSign size={17} /> Confirm sale & assign player</>}</button>
@@ -834,10 +834,10 @@ function App() {
             <div className="form-field"><label className="field-label" htmlFor="new-player-name">Player name</label><input className="text-input" id="new-player-name" value={playerName} onChange={(event) => setPlayerName(event.target.value)} placeholder="e.g. Alex Morgan" autoFocus required maxLength={70} /></div>
             <div className="form-row modal-row">
               <div className="form-field"><label className="field-label" htmlFor="player-role">Playing role</label><div className="select-wrap"><select id="player-role" value={playerRole} onChange={(event) => setPlayerRole(event.target.value)}><option>Batter</option><option>Bowler</option><option>All-rounder</option><option>Wicketkeeper</option><option>Other</option></select><ChevronDown size={16} /></div></div>
-              <div className="form-field"><label className="field-label" htmlFor="player-bid">Winning bid <span className="optional-label">FOR SOLD PLAYERS</span></label><div className="amount-input"><span>PTS</span><input id="player-bid" type="number" min="1" max="10000000" step="1" value={playerBidAmount} onChange={(event) => setPlayerBidAmount(event.target.value)} placeholder="Enter amount" /></div></div>
+              <div className="form-field"><label className="field-label" htmlFor="player-bid">Winning bid <span className="optional-label">FOR SOLD PLAYERS</span></label><div className="amount-input"><span>PTS</span><input id="player-bid" type="number" min="0" max="10000000" step="1" value={playerBidAmount} onChange={(event) => setPlayerBidAmount(event.target.value)} placeholder="Enter amount" /></div></div>
             </div>
             <div className="quick-team-heading"><label className="field-label">Tap the winning team</label><span>Points remaining</span></div>
-            <div className="quick-team-grid">{teams.map((team, index) => { const colors = ["team-violet", "team-orange", "team-green", "team-blue", "team-pink"]; const canAfford = Number(playerBidAmount) > 0 && Number(playerBidAmount) <= team.points; return <button type="button" className="quick-team-button" key={team._id} onClick={() => addPlayer(team._id)} disabled={savingSale || !canAfford} title={canAfford ? `Sell to ${team.name} for ${money(playerBidAmount)} points` : `${team.name} does not have enough points`}><TeamBadge team={team} className={colors[index % colors.length]} /><span className="quick-team-name">{team.name}</span><strong>{money(team.points)} <small>pts</small></strong></button>; })}{!teams.length && <span className="quick-team-empty">Set up teams before recording player sales.</span>}</div>
+            <div className="quick-team-grid">{teams.map((team, index) => { const colors = ["team-violet", "team-orange", "team-green", "team-blue", "team-pink"]; const bid = Number(playerBidAmount); const validBid = playerBidAmount !== "" && Number.isSafeInteger(bid) && bid >= 0 && bid <= 10_000_000; const canAfford = validBid && bid <= team.points; return <button type="button" className="quick-team-button" key={team._id} onClick={() => addPlayer(team._id)} disabled={savingSale || !canAfford} title={canAfford ? `Sell to ${team.name} for ${money(playerBidAmount)} points` : playerBidAmount === "" ? "Enter a winning bid first" : `${team.name} does not have enough points`}><TeamBadge team={team} className={colors[index % colors.length]} /><span className="quick-team-name">{team.name}</span><strong>{money(team.points)} <small>pts</small></strong></button>; })}{!teams.length && <span className="quick-team-empty">Set up teams before recording player sales.</span>}</div>
             <div className="quick-sale-hint"><ShieldCheck size={15} /><span>Choosing a team immediately deducts the bid and adds the player to its squad.</span></div>
             <button type="button" className="button button-secondary mark-unsold-button" onClick={markPlayerUnsold} disabled={savingSale}>{savingSale ? "Saving..." : "Mark player unsold"}</button>
           </form>

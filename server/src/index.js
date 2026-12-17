@@ -407,8 +407,8 @@ app.post("/api/auction/sell-new", asyncRoute(async (req, res) => {
   if (!name || name.length > 70) return res.status(400).json({ error: "Enter a player name up to 70 characters long." });
   if (!roles.includes(role)) return res.status(400).json({ error: "Choose a valid player role." });
   if (!validId(teamId)) return res.status(400).json({ error: "Choose a valid team." });
-  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 10_000_000) {
-    return res.status(400).json({ error: "Winning bid must be a whole number between 1 and 10,000,000." });
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > 10_000_000) {
+    return res.status(400).json({ error: "Winning bid must be a whole number between 0 and 10,000,000." });
   }
 
   const team = await Team.findOneAndUpdate(
@@ -446,8 +446,8 @@ app.post("/api/auction/sell", asyncRoute(async (req, res) => {
   const { playerId, teamId } = req.body;
   const amount = Number(req.body.amount);
   if (!validId(playerId) || !validId(teamId)) return res.status(400).json({ error: "Choose a valid player and team." });
-  if (!Number.isSafeInteger(amount) || amount < 1 || amount > 10_000_000) {
-    return res.status(400).json({ error: "Sale amount must be a whole number between 1 and 10,000,000." });
+  if (!Number.isSafeInteger(amount) || amount < 0 || amount > 10_000_000) {
+    return res.status(400).json({ error: "Sale amount must be a whole number between 0 and 10,000,000." });
   }
 
   const player = await Player.findOne({
