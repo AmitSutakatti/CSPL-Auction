@@ -539,6 +539,6 @@ mongoose
     app.listen(port, () => console.log(`Auction API listening on http://localhost:${port}`));
   })
   .catch((error) => {
-    console.error(`Could not connect to MongoDB at ${mongoUri}. Start MongoDB or set MONGODB_URI.`, error.message);
+    console.error("Could not connect to MongoDB. Check MONGODB_URI and database network access.", error.name);
     process.exitCode = 1;
   });

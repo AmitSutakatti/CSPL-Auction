@@ -27,15 +27,64 @@ The API reads its configuration from `server/.env`. Keep your existing `MONGODB_
 
 ## Deploy to Render
 
-The included `render.yaml` deploys the frontend and API as one Render web service. This keeps them on the same origin, which lets the current sign-in cookies work without extra CORS configuration.
+The included `render.yaml` deploys the frontend and API as **one Render web service**. Express serves the built React app and API from the same URL; this is important because the current login uses same-origin cookies. Do not create a separate Render Static Site for this setup.
 
-1. Push the project to a GitHub repository.
-2. In Render, choose **New → Blueprint**, connect the repository, and deploy. Render reads `render.yaml` and asks for `MONGODB_URI`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD`.
-3. Enter your MongoDB connection string and private admin credentials in Render. Do not commit `.env` or paste credentials into source files.
-4. If using MongoDB Atlas, allow connections from your Render service in the Atlas network access settings.
-5. Open the Render service URL, sign in as admin, then set passwords for the teams under **Teams & squads**.
+### 1. Prepare MongoDB
 
-The service builds the React app and serves it from Express in production. Render may put free services to sleep when idle, so the first visit after inactivity can take longer. A server restart invalidates existing sessions; users can sign in again.
+Render cannot connect to MongoDB running only on your computer. Use a remotely reachable MongoDB service, such as MongoDB Atlas, and make sure:
+
+- You have a database user with read/write access to the auction database.
+- The connection string uses the remote cluster hostname (usually `mongodb+srv://...`), not `localhost` or `127.0.0.1`.
+- The cluster network access list allows connections from your Render service's outbound IP addresses. Avoid `0.0.0.0/0` except for temporary testing.
+
+### 2. Push the project to GitHub
+
+Create an empty repository on GitHub. From the project folder in the VS Code PowerShell terminal, run:
+
+```powershell
+git init
+git add .
+git status --short
+```
+
+Check that `server\.env` is **not** listed before committing. The project `.gitignore` excludes it. If you have already added that file to Git's tracking list, remove it from tracking (this keeps the local file):
+
+```powershell
+git rm --cached -- server\.env
+```
+
+Then commit and connect the empty GitHub repository:
+
+```powershell
+git commit -m "Prepare CSPL Auction for Render"
+git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+git push -u origin main
+```
+
+Replace the GitHub URL with your repository's URL. Never push `.env`, MongoDB credentials, or admin passwords.
+
+### 3. Create the Render service
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect GitHub if prompted, then select your repository and the `main` branch.
+3. Render reads `render.yaml`. It creates a web service named `cspl-auction` and asks for the values marked `sync: false`.
+4. Enter these values in Render's environment prompt (or later under the service's **Environment** settings):
+   - `MONGODB_URI`: your remote MongoDB connection string.
+   - `ADMIN_USERNAME`: the admin login name you want.
+   - `ADMIN_PASSWORD`: a strong, private admin password.
+5. Do not add `PORT` or `SESSION_SECRET`. Render supplies the port; the app generates its session-signing key when it starts.
+6. Choose **Apply** or **Deploy Blueprint**. The build runs `npm ci --include=dev && npm run build`; the start command is `npm start`.
+
+### 4. Verify the deployment
+
+1. In Render, open the service's **Logs**. Wait for the build to finish and for the API to connect to MongoDB and start.
+2. Open the service's `onrender.com` URL. The CSPL Auction sign-in page should load.
+3. Choose **Admin login** and use the credentials configured in Render.
+4. Open **Teams & squads** and set a password for every team. Team users sign in with the exact team name and the password set here.
+5. If the deployment fails, check the Render logs for a MongoDB connection error. Recheck `MONGODB_URI`, the database user's permissions, and Atlas network access.
+
+Render may put free services to sleep when idle, so the first visit after inactivity can take longer. A server restart invalidates existing sessions; users can sign in again. Push future code changes to GitHub to trigger a redeploy.
 
 ## Sign-in and permissions
 
